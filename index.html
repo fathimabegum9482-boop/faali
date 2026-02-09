@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My One Man Army?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+        
+        h1 {
+            color: #d32f2f;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            line-height: 1.3;
+            font-family: 'Brush Script MT', cursive;
+        }
+        
+        .thoughts-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            position: relative;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .thought {
+            font-size: 1.4rem;
+            color: #d32f2f;
+            font-style: italic;
+            margin: 10px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            position: absolute;
+            width: 90%;
+            left: 5%;
+        }
+        
+        .thought.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .thought-image {
+            width: 100%;
+            max-width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin: 15px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .thought-image.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.8rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            min-width: 150px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .yes-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .no-btn {
+            background-color: #f44336;
+            color: white;
+            position: relative;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .message {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease;
+        }
+        
+        .message h2 {
+            color: #d32f2f;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            font-family: 'Brush Script MT', cursive;
+        }
+        
+        .message p {
+            font-size: 1.5rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            color: #ff4081;
+            z-index: 1;
+            animation: float 6s ease-in-out infinite;
+            cursor: pointer;
+            filter: drop-shadow(0 0 5px rgba(255, 64, 129, 0.7));
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotate(10deg);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .mobile-instruction {
+            display: none;
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+        
+        .thought-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .thought-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ccc;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .thought-dot.active {
+            background-color: #d32f2f;
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+                padding: 0 10px;
+            }
+            
+            .thought {
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 15px 30px;
+                font-size: 1.5rem;
+                min-width: 130px;
+            }
+            
+            .message h2 {
+                font-size: 1.8rem;
+            }
+            
+            .message p {
+                font-size: 1.3rem;
+            }
+            
+            .mobile-instruction {
+                display: block;
+            }
+            
+            .heart {
+                font-size: 1.5rem;
+            }
+            
+            .thought-image {
+                max-width: 160px;
+                height: 120px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 80%;
+                padding: 16px 20px;
+            }
+            
+            .message {
+                padding: 20px;
+                margin: 20px;
+            }
+            
+            .thoughts-container {
+                padding: 20px 15px;
+                margin: 20px 0;
+            }
+        }
+        
+        /* Heart animation when clicked */
+        @keyframes heartExplode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+        
+        .heart-explode {
+            animation: heartExplode 0.5s ease-out forwards;
+        }
+        
+        .love-forever {
+            margin-top: 20px;
+            font-size: 1.8rem;
+            color: #d32f2f;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+            font-family: 'Brush Script MT', cursive;
+        }
+        
+        .final-image {
+            width: 100%;
+            max-width: 250px;
+            border-radius: 15px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Will you be my one man army?</h1>
+        
+        <div class="thoughts-container">
+            <div class="thought active" id="thought1">
+                "Every moment with you feels like a beautiful dream"
+            </div>
+            <div class="thought" id="thought2">
+                "You are my strength, my comfort, my everything"
+            </div>
+            <div class="thought" id="thought3">
+                "With you, I've found a love that's once in a lifetime"
+            </div>
+            <div class="thought" id="thought4">
+                "My heart beats only for you, now and forever"
+            </div>
+            
+            <img src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Love Heart" class="thought-image active" id="image1">
+            <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Couple Silhouette" class="thought-image" id="image2">
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Romantic Sunset" class="thought-image" id="image3">
+            <img src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Love Forever" class="thought-image" id="image4">
+            
+            <div class="thought-nav">
+                <div class="thought-dot active" data-index="0"></div>
+                <div class="thought-dot" data-index="1"></div>
+                <div class="thought-dot" data-index="2"></div>
+                <div class="thought-dot" data-index="3"></div>
+            </div>
+        </div>
+        
+        <div class="love-forever">Love You Forever 💖</div>
+        
+        <div class="buttons-container">
+            <button class="btn yes-btn" id="yesBtn">YES</button>
+            <button class="btn no-btn" id="noBtn">NO</button>
+        </div>
+        
+        <p class="mobile-instruction">Tap the buttons to interact. Try to catch the "NO" button!</p>
+        
+        <div class="message" id="message">
+            <h2>I knew you would say YES! 💖</h2>
+            <p>And I am ready to be your wife! 🥰</p>
+            <div class="love-forever">Love You Forever and Always</div>
+            
+            <img src="https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Wedding Proposal" class="final-image">
+            
+            <div style="margin-top: 20px; font-size: 3rem;">💍👰💐</div>
+        </div>
+    </div>
+    
+    <!-- Heart balloons will be generated by JavaScript -->
+    
+    <script>
+        // Create heart balloons
+        const heartColors = ['#ff4081', '#e91e63', '#c2185b', '#f06292', '#f8bbd9'];
+        const heartsCount = 15;
+        const container = document.querySelector('.container');
+        
+        for (let i = 0; i < heartsCount; i++) {
+            createHeartBalloon();
+        }
+        
+        function createHeartBalloon() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            
+            // Random properties
+            const size = Math.random() * 30 + 20;
+            const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            const startX = Math.random() * 100;
+            const startY = Math.random() * 100;
+            const floatDuration = Math.random() * 10 + 10;
+            const floatDelay = Math.random() * 5;
+            
+            // Apply styles
+            heart.style.fontSize = `${size}px`;
+            heart.style.color = color;
+            heart.style.left = `${startX}%`;
+            heart.style.top = `${startY}%`;
+            heart.style.animationDuration = `${floatDuration}s`;
+            heart.style.animationDelay = `${floatDelay}s`;
+            
+            // Add click effect
+            heart.addEventListener('click', function() {
+                this.classList.add('heart-explode');
+                setTimeout(() => {
+                    this.remove();
+                    createHeartBalloon();
+                }, 500);
+            });
+            
+            document.body.appendChild(heart);
+        }
+        
+        // Thought slider functionality
+        const thoughts = document.querySelectorAll('.thought');
+        const images = document.querySelectorAll('.thought-image');
+        const dots = document.querySelectorAll('.thought-dot');
+        let currentThoughtIndex = 0;
+        
+        // Initialize slider
+        function showThought(index) {
+            // Hide all thoughts and images
+            thoughts.forEach(thought => thought.classList.remove('active'));
+            images.forEach(image => image.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            // Show current thought and image
+            thoughts[index].classList.add('active');
+            images[index].classList.add('active');
+            dots[index].classList.add('active');
+            
+            currentThoughtIndex = index;
+        }
+        
+        // Add click events to dots
+        dots.forEach(dot => {
+            dot.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'));
+                showThought(index);
+            });
+        });
+        
+        // Auto-rotate thoughts every 5 seconds
+        setInterval(() => {
+            let nextIndex = currentThoughtIndex + 1;
+            if (nextIndex >= thoughts.length) {
+                nextIndex = 0;
+            }
+            showThought(nextIndex);
+        }, 5000);
+        
+        // Button functionality
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const message = document.getElementById('message');
+        
+        // Yes button click
+        yesBtn.addEventListener('click', function() {
+            message.style.display = 'block';
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+            
+            // Stop the thought slider
+            clearInterval(thoughtInterval);
+            
+            // Create celebration hearts
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createCelebrationHeart();
+                }, i * 100);
+            }
+            
+            // Scroll to message on mobile
+            message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        
+        // No button movement
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButtonMobile);
+        
+        function moveNoButton() {
+            const containerRect = container.getBoundingClientRect();
+            const buttonRect = noBtn.getBoundingClientRect();
+            
+            // Calculate new position
+            const maxX = containerRect.width - buttonRect.width - 20;
+            const maxY = containerRect.height - buttonRect.height - 20;
+            
+            const newX = Math.random() * maxX;
+            const newY = Math.random() * maxY;
+            
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${newX}px`;
+            noBtn.style.top = `${newY}px`;
+        }
+        
+        // Mobile version for touch
+        function moveNoButtonMobile(e) {
+            e.preventDefault();
+            moveNoButton();
+            
+            // Also create a small vibration effect if supported
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+        
+        // Create celebration hearts for when "YES" is clicked
+        function createCelebrationHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'absolute';
+            heart.style.fontSize = `${Math.random() * 40 + 20}px`;
+            heart.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            heart.style.left = `${Math.random() * 100}%`;
+            heart.style.top = `${Math.random() * 100}%`;
+            heart.style.zIndex = '5';
+            heart.style.opacity = '0.9';
+            heart.style.filter = 'drop-shadow(0 0 8px rgba(255, 64, 129, 0.9))';
+            
+            // Random animation
+            heart.style.animation = `float ${Math.random() * 3 + 2}s ease-in-out infinite`;
+            
+            document.body.appendChild(heart);
+            
+            // Remove after some time
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+        
+        // Add some initial celebration hearts
+        window.addEventListener('load', function() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createCelebrationHeart();
+                }, i * 300);
+            }
+        });
+        
+        // Store interval for thought slider
+        let thoughtInterval = setInterval(() => {
+            let nextIndex = currentThoughtIndex + 1;
+            if (nextIndex >= thoughts.length) {
+                nextIndex = 0;
+            }
+            showThought(nextIndex);
+        }, 5000);
+    </script>
+</body>
+</html>
